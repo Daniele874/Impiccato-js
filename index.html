@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title> Index </title>
+        <link rel="shortcut icon" type="x-icon" href="./Assets/Images and text/cappio.png">
+	    <link rel="stylesheet" href="./assets/css/impiccato.css">
+    </head>
+    <body>
+        <h1>
+            Impiccato
+        </h1>
+        <h2>
+            <a href="./Giochi/gioco.html">GIOCA ORA!</a>
+        </h2>
+        <p>
+            Creato da Daniele Cilla e Andrea Giuliano <br> <a href="./Informazioni/info.html">premi qui</a> per ulteriori informazioni
+        </p>
+        <body>
+  <div class="container">
+    <h1>Gioco dell'impiccato</h1>
+    <div id="word">_ _ _ _</div>
+    <div id="message"></div>
+    <div id="wrong-letters">Lettere sbagliate: </div>
+    <div id="lives">Tentativi rimasti: <span id="lives-count"></span></div>
+
+    <div class="input-area">
+      <input type="text" id="letter-input" maxlength="1" />
+      <button id="guess-btn">Prova</button>
+    </div>
+
+    <button id="reset-btn">Nuova parola</button>
+  </div>
+
+  <script>
+    const words = ["SCUOLA", "GIOCO", "PROGRAMMA", "CALCIO", "ITALIA", "COMPUTER"];
+    let secretWord = "";
+    let guessedLetters = [];
+    let wrongLetters = [];
+    let lives = 6;
+
+    const wordEl = document.getElementById("word");
+    const messageEl = document.getElementById("message");
+    const wrongLettersEl = document.getElementById("wrong-letters");
+    const livesCountEl = document.getElementById("lives-count");
+    const letterInput = document.getElementById("letter-input");
+    const guessBtn = document.getElementById("guess-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function chooseWord() {
+      const randomIndex = Math.floor(Math.random() * words.length);
+      secretWord = words[randomIndex];
+    }
+
+    function updateWordDisplay() {
+      let display = "";
+      for (let char of secretWord) {
+        if (guessedLetters.includes(char)) {
+          display += char + " ";
+        } else {
+          display += "_ ";
+        }
+      }
+      wordEl.textContent = display.trim();
+    }
+
+    function updateWrongLetters() {
+      wrongLettersEl.textContent = "Lettere sbagliate: " + wrongLetters.join(" ");
+    }
+
+    function updateLives() {
+      livesCountEl.textContent = lives;
+    }
+
+    function checkWin() {
+      for (let char of secretWord) {
+        if (!guessedLetters.includes(char)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function resetGame() {
+      guessedLetters = [];
+      wrongLetters = [];
+      lives = 6;
+      chooseWord();
+      updateWordDisplay();
+      updateWrongLetters();
+      updateLives();
+      messageEl.textContent = "";
+      letterInput.value = "";
+      letterInput.focus();
+    }
+
+    guessBtn.addEventListener("click", () => {
+      const input = letterInput.value.toUpperCase();
+      if (!input || input < "A" || input > "Z") {
+        messageEl.textContent = "Inserisci una lettera valida.";
+        return;
+      }
+
+      if (guessedLetters.includes(input) || wrongLetters.includes(input)) {
+        messageEl.textContent = "Hai già provato questa lettera.";
+        letterInput.value = "";
+        return;
+      }
+
+      if (secretWord.includes(input)) {
+        guessedLetters.push(input);
+        messageEl.textContent = "Giusto!";
+        updateWordDisplay();
+
+        if (checkWin()) {
+          messageEl.textContent = "Hai vinto! La parola era: " + secretWord;
+        }
+      } else {
+        wrongLetters.push(input);
+        lives--;
+        messageEl.textContent = "Sbagliato!";
+        updateWrongLetters();
+        updateLives();
+
+        if (lives <= 0) {
+          messageEl.textContent = "Hai perso! La parola era: " + secretWord;
+        }
+      }
+
+      letterInput.value = "";
+      letterInput.focus();
+    });
+
+    letterInput.addEventListener("keyup", (e) => {
+      if (e.key === "Enter") {
+        guessBtn.click();
+      }
+    });
+
+    resetBtn.addEventListener("click", resetGame);
+
+    // Avvio iniziale
+    resetGame();
+  </script>
+</body>
+</html>
+    </body>
+</html>
